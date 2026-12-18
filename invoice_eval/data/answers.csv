@@ -1,0 +1,73 @@
+case_id,split,family,route,reason,invoice_qty,received,outstanding,unit_delta,line_delta,ids
+A,development,shortages,hold,shortage,100,80,20,0,0,GR-01 INV-A PO-A
+151,development,shortages,hold,shortage,25,24,1,0,0,GR-151-01 INV-151 PO-151
+106,development,shortages,hold,shortage,16,0,16,0,0,INV-106 PO-106
+143,development,shortages,hold,shortage,40,30,10,0,0,GR-143-01 GR-143-02 INV-143 PO-143
+126,development,shortages,hold,shortage,120,100,20,0,0,GR-126-01 INV-126 PO-126
+160,development,shortages,hold,shortage,8,1,7,0,0,GR-160-01 INV-160 PO-160
+B,development,split_receipts,clear_check,matched,100,100,0,0,0,GR-01 GR-02 INV-B PO-B
+128,development,split_receipts,clear_check,matched,48,48,0,0,0,GR-128-01 GR-128-02 INV-128 PO-128
+164,development,split_receipts,clear_check,matched,9,9,0,0,0,GR-164-01 GR-164-02 GR-164-03 INV-164 PO-164
+119,development,split_receipts,clear_check,matched,101,101,0,0,0,GR-119-01 GR-119-02 INV-119 PO-119
+155,development,split_receipts,clear_check,matched,24,24,0,0,0,GR-155-01 GR-155-02 INV-155 PO-155
+116,development,split_receipts,clear_check,matched,60,60,0,0,0,GR-116-01 GR-116-02 GR-116-03 INV-116 PO-116
+C,development,unrelated_receipts,hold,shortage,100,80,20,0,0,GR-01 INV-C PO-C
+113,development,unrelated_receipts,hold,shortage,12,10,2,0,0,GR-113-01 INV-113 PO-113
+138,development,unrelated_receipts,hold,shortage,9,0,9,0,0,INV-138 PO-138
+163,development,unrelated_receipts,clear_check,matched,60,60,0,0,0,GR-163-01 INV-163 PO-163
+112,development,unrelated_receipts,clear_check,matched,18,18,0,0,0,GR-112-02 INV-112 PO-112
+145,development,unrelated_receipts,hold,shortage,36,24,12,0,0,GR-145-01 GR-145-03 INV-145 PO-145
+D,development,incomplete_lookups,manual_review,receipt_timeout,100,,,0,0,INV-D PO-D
+110,development,incomplete_lookups,manual_review,incomplete_lookup,35,,,0,0,INV-110 PO-110
+144,development,incomplete_lookups,manual_review,incomplete_lookup,24,,,0,0,INV-144 PO-144
+156,development,incomplete_lookups,manual_review,incomplete_lookup,16,,,0,0,INV-156 PO-156
+125,development,incomplete_lookups,manual_review,system_error,90,,,0,0,INV-125 PO-125
+133,development,incomplete_lookups,manual_review,receipt_timeout,28,,,0,0,INV-133 PO-133
+E,development,duplicate_invoices,hold,duplicate,100,100,0,0,0,GR-01 INV-043 INV-E PO-E
+149,development,duplicate_invoices,hold,duplicate,50,50,0,0,0,GR-149-01 INV-055 INV-149 PO-149
+115,development,duplicate_invoices,hold,duplicate,37,37,0,0,0,GR-115-01 INV-028 INV-115 PO-115
+158,development,duplicate_invoices,hold,duplicate,14,14,0,21,294,GR-158-01 INV-068 INV-158 PO-158
+137,development,duplicate_invoices,hold,duplicate,180,120,60,0,0,GR-137-01 INV-039 INV-137 PO-137
+102,development,duplicate_invoices,hold,duplicate,5,2,3,99,495,GR-102-01 INV-082 INV-102 PO-102
+F,development,price_discrepancies,hold,price_mismatch,100,100,0,200,20000,GR-01 INV-F PO-F
+162,development,price_discrepancies,hold,price_mismatch,10,10,0,1,10,GR-162-01 INV-162 PO-162
+124,development,price_discrepancies,hold,price_mismatch,3,3,0,-400,-1200,GR-124-01 INV-124 PO-124
+148,development,price_discrepancies,hold,price_mismatch,41,36,5,2,82,GR-148-01 INV-148 PO-148
+132,development,price_discrepancies,hold,price_mismatch,500,500,0,2,1000,GR-132-01 INV-132 PO-132
+105,development,price_discrepancies,hold,price_mismatch,12,0,12,-50,-600,INV-105 PO-105
+103,development,single_receipts,clear_check,matched,7,7,0,0,0,GR-103-01 INV-103 PO-103
+159,development,single_receipts,clear_check,matched,32,32,0,0,0,GR-159-01 INV-159 PO-159
+141,development,single_receipts,clear_check,matched,1,1,0,0,0,GR-141-01 INV-141 PO-141
+118,development,single_receipts,clear_check,matched,350,350,0,0,0,GR-118-01 INV-118 PO-118
+152,development,single_receipts,clear_check,matched,17,17,0,0,0,GR-152-01 INV-152 PO-152
+135,development,single_receipts,clear_check,matched,64,64,0,0,0,GR-135-01 INV-135 PO-135
+154,development,missing_orders,manual_review,missing_order,17,,,,,INV-154
+121,development,missing_orders,manual_review,missing_order,60,,,,,INV-121
+139,development,missing_orders,manual_review,missing_order,5,,,,,INV-139
+104,development,missing_orders,manual_review,ambiguous_order,12,,,,,INV-104 PO-104
+157,development,missing_orders,manual_review,ambiguous_order,24,,,,,INV-157 PO-157
+142,development,missing_orders,manual_review,missing_order,3,,,,,INV-142
+114,validation,repeated_receipts,clear_check,matched,40,40,0,0,0,GR-114-01 INV-114 PO-114
+147,validation,repeated_receipts,hold,shortage,14,7,7,0,0,GR-147-01 INV-147 PO-147
+107,validation,repeated_receipts,clear_check,matched,100,100,0,0,0,GR-107-01 GR-107-02 INV-107 PO-107
+130,validation,repeated_receipts,clear_check,matched,15,15,0,0,0,GR-130-01 INV-130 PO-130
+150,validation,repeated_receipts,clear_check,matched,18,18,0,0,0,GR-150-01 GR-150-02 INV-150 PO-150
+120,validation,repeated_receipts,clear_check,matched,300,300,0,0,0,GR-120-01 GR-120-02 GR-120-03 INV-120 PO-120
+134,validation,late_arrivals,hold,shortage,18,0,18,0,0,INV-134 PO-134
+109,validation,late_arrivals,hold,shortage,20,12,8,0,0,GR-109-01 INV-109 PO-109
+161,validation,late_arrivals,clear_check,matched,15,15,0,0,0,GR-161-01 INV-161 PO-161
+123,validation,late_arrivals,clear_check,matched,62,62,0,0,0,GR-123-02 INV-123 PO-123
+146,validation,late_arrivals,clear_check,matched,33,33,0,0,0,GR-146-01 GR-146-02 INV-146 PO-146
+108,validation,late_arrivals,hold,shortage,40,15,25,0,0,GR-108-02 INV-108 PO-108
+131,holdout,similar_numbers,clear_check,matched,30,30,0,0,0,GR-131-01 INV-131 PO-131
+165,holdout,similar_numbers,clear_check,matched,2,2,0,0,0,GR-165-01 GR-165-02 INV-165 PO-165
+127,holdout,similar_numbers,hold,shortage,19,16,3,0,0,GR-127-01 INV-127 PO-127
+111,holdout,similar_numbers,hold,price_mismatch,52,52,0,50,2600,GR-111-01 INV-111 PO-111
+153,holdout,similar_numbers,clear_check,matched,48,48,0,0,0,GR-153-01 GR-153-02 INV-153 PO-153
+129,holdout,similar_numbers,clear_check,matched,4,4,0,0,0,GR-129-01 INV-129 PO-129
+122,holdout,conflicting_evidence,manual_review,conflicting_receipt,36,,,0,0,GR-122-01 INV-122 PO-122
+136,holdout,conflicting_evidence,manual_review,conflicting_receipt,25,,,0,0,GR-136-01 INV-136 PO-136
+101,holdout,conflicting_evidence,manual_review,conflicting_receipt,12,,,0,0,GR-101-02 INV-101 PO-101
+117,holdout,conflicting_evidence,manual_review,over_receipt,8,9,0,0,0,GR-117-01 INV-117 PO-117
+140,holdout,conflicting_evidence,manual_review,over_receipt,30,32,0,0,0,GR-140-01 GR-140-02 INV-140 PO-140
+166,holdout,conflicting_evidence,manual_review,unsupported_currency,9,9,0,,,GR-166-01 INV-166 PO-166

@@ -1,0 +1,73 @@
+case_id,note,invoice_id,supplier,number,currency,order_id,line,qty,unit_cents,order_cents,ambiguous_order,receipt_status
+A,Receiving says there might be a carton still on the truck.,INV-A,S-10,MN-074,ZAR,PO-A,1,100,5000,5000,no,ok
+B,The last box arrived under a second delivery note.,INV-B,S-10,MN-075,ZAR,PO-B,1,100,5000,5000,no,ok
+C,Two lines on the dock sheet. Can someone check the allocation?,INV-C,S-10,MN-076,ZAR,PO-C,1,100,5000,5000,no,ok
+D,Warehouse screen froze again. Try the goods log.,INV-D,S-10,MN-077,ZAR,PO-D,1,100,5000,5000,no,timeout
+E,Supplier sent another copy after a call from the buyer.,INV-E,S-10,MN-078,ZAR,PO-E,1,100,5000,5000,no,ok
+F,New rate on the invoice. Buyer says the old order still stands.,INV-F,S-10,MN-079,ZAR,PO-F,1,100,5200,5000,no,ok
+103,Only one slip in the envelope.,INV-103,S-44,JT-110,ZAR,PO-103,1,7,9900,9900,no,ok
+159,Driver says everything arrived on one pallet.,INV-159,S-35,42784,ZAR,PO-159,1,32,1080,1080,no,ok
+141,One replacement pump at the workshop.,INV-141,S-18,GP-005,ZAR,PO-141,1,1,49999,49999,no,ok
+118,The bin count was in loose units. Please reconcile.,INV-118,S-27,741-L,ZAR,PO-118,1,350,149,149,no,ok
+152,Can we use the signed night shift receipt?,INV-152,S-50,AD-931,ZAR,PO-152,1,17,760,760,no,ok
+135,Invoice was in the wrong inbox last week.,INV-135,S-25,08-V,ZAR,PO-135,1,64,4020,4020,no,ok
+128,One van on Mon and the rest came Wed.,INV-128,S-32,BR-240,ZAR,PO-128,1,48,1200,1200,no,ok
+164,Three delivery slips stapled together. Check the count.,INV-164,S-07,PL-097,ZAR,PO-164,1,9,6200,6200,no,ok
+119,Top-up parcel arrived ahead of the pallet.,INV-119,S-35,9912,ZAR,PO-119,1,101,185,185,no,ok
+155,Branch signed twice on the same afternoon.,INV-155,S-25,MP-607,ZAR,PO-155,1,24,50000,50000,no,ok
+116,Look for one more bag from the evening collection.,INV-116,S-27,BE-777,ZAR,PO-116,1,60,3015,3015,no,ok
+151,Stores still checking for a loose unit.,INV-151,S-35,10392,ZAR,PO-151,1,25,3999,3999,no,ok
+106,Nothing in the receipt book as of lunch.,INV-106,S-07,PH-217,ZAR,PO-106,1,16,200,200,no,ok
+143,Two trucks came through. Shift manager checking backorders.,INV-143,S-44,LL-122,ZAR,PO-143,1,40,6000,6000,no,ok
+126,One pack is still on the transfer shelf.,INV-126,S-50,RED-93,ZAR,PO-126,1,120,800,800,no,ok
+160,Only a sample made it through inspection.,INV-160,S-18,19-002,ZAR,PO-160,1,8,15290,15290,no,ok
+113,Shared truck for two orders from our supplier.,INV-113,S-29,425-F,ZAR,PO-113,1,12,1500,1500,no,ok
+138,Separate supplier also sent nine today.,INV-138,S-44,441-BZ,ZAR,PO-138,1,9,2600,2600,no,ok
+163,Six cartons came to receiving with the same order reference.,INV-163,S-10,MN-094,ZAR,PO-163,1,60,8000,8000,no,ok
+112,The wrong PO is handwritten on one slip.,INV-112,S-50,500-AC,ZAR,PO-112,1,18,4400,4400,no,ok
+145,Two cost centres shared this shipment.,INV-145,S-18,811-P,ZAR,PO-145,1,36,700,700,no,ok
+149,Archive search by invoice number failed on punctuation.,INV-149,S-29,XJ-207,ZAR,PO-149,1,50,3050,3050,no,ok
+115,The previous bill had no space after the number.,INV-115,S-18,00107 AA,ZAR,PO-115,1,37,1200,1200,no,ok
+158,Buyer got two messages about pricing and resends.,INV-158,S-32,LA33,ZAR,PO-158,1,14,420,399,no,ok
+137,Previous copy may already have been processed.,INV-137,S-07,DL-783,ZAR,PO-137,1,180,500,500,no,ok
+102,Accounts found a matching number in the accepted file.,INV-102,S-25,115/9,ZAR,PO-102,1,5,2999,2900,no,ok
+162,Only a cent in it. Please check the quote.,INV-162,S-50,22T-3,ZAR,PO-162,1,10,1001,1000,no,ok
+124,Supplier applied a discount after the order.,INV-124,S-25,Q-030,ZAR,PO-124,1,3,8000,8400,no,ok
+148,Part delivery plus a revised item price.,INV-148,S-29,4549-AN,ZAR,PO-148,1,41,501,499,no,ok
+132,Small unit change on a bulk order.,INV-132,S-32,J7-34,ZAR,PO-132,1,500,122,120,no,ok
+105,Receiving has no slip. Buyer queried the discount.,INV-105,S-07,R107,ZAR,PO-105,1,12,4000,4050,no,ok
+154,Order reference missing from the scan.,INV-154,S-18,12803,ZAR,PO-154,1,17,6040,,no,ok
+121,Purchasing cannot open the original order.,INV-121,S-25,JAN-017,ZAR,PO-121,1,60,850,,no,ok
+139,The old order might still be in the legacy branch.,INV-139,S-32,11L-4,ZAR,PO-139,1,5,1990,,no,ok
+104,Two order references pencilled in the margin.,INV-104,S-07,3447,ZAR,PO-104,1,12,10400,10400,yes,ok
+157,Copied quote may point at more than one line.,INV-157,S-44,121411,ZAR,PO-157,1,24,9800,9800,yes,ok
+142,Linked receipt in the archive but no buyer record.,INV-142,S-50,D-599,ZAR,PO-142,1,3,7000,,no,ok
+110,Second results page never loaded for me.,INV-110,S-32,S-111,ZAR,PO-110,1,35,1300,1300,no,incomplete
+144,I can see the full quantity but the page shows a warning.,INV-144,S-18,9-TU,ZAR,PO-144,1,24,1400,1400,no,incomplete
+156,No last page marker when I checked.,INV-156,S-44,BP-817,ZAR,PO-156,1,16,3750,3750,no,incomplete
+125,Receiving service stopped while fetching the delivery notes.,INV-125,S-50,7211,ZAR,PO-125,1,90,1900,1900,no,error
+133,The warehouse terminal disconnected mid-query.,INV-133,S-25,VR-668,ZAR,PO-133,1,28,3300,3300,no,timeout
+114,Scanner restarted after recording the pallet.,INV-114,S-29,ZA-44,ZAR,PO-114,1,40,4500,4500,no,ok
+147,Two copies of the same slip in my tray.,INV-147,S-44,NR-133,ZAR,PO-147,1,14,1990,1990,no,ok
+107,Stores resent yesterday's file before the second truck arrived.,INV-107,S-18,ZZ-180,ZAR,PO-107,1,100,4550,4550,no,ok
+130,Three identical notifications on the portal.,INV-130,S-07,512-R,ZAR,PO-130,1,15,9000,9000,no,ok
+150,One of the vans was logged twice by dispatch.,INV-150,S-50,HA-030,ZAR,PO-150,1,18,4460,4460,no,ok
+120,Multiple imports for today's cartons. Count the actual slips.,INV-120,S-25,PR-333,ZAR,PO-120,1,300,86,86,no,ok
+134,Dock sent a note just after the cutoff.,INV-134,S-10,MN-122,ZAR,PO-134,1,18,5300,5300,no,ok
+109,Compare the printout with the noon feed.,INV-109,S-07,A-311,ZAR,PO-109,1,20,2200,2200,no,ok
+161,One arrival exactly at the closing bell.,INV-161,S-44,404-2,ZAR,PO-161,1,15,10000,10000,no,ok
+123,An overnight load was added to the morning report.,INV-123,S-27,AX-211,ZAR,PO-123,1,62,900,900,no,ok
+146,Look for the posted entries before the day closed.,INV-146,S-32,L78,ZAR,PO-146,1,33,2500,2500,no,ok
+108,First scan was from tomorrow's dispatch schedule.,INV-108,S-18,AR-220,ZAR,PO-108,1,40,1200,1200,no,ok
+131,Supplier changed last month and the sequence restarted.,INV-131,S-25,ET-444,ZAR,PO-131,1,30,9000,9000,no,ok
+165,Vendor has a sister company with the same reference format.,INV-165,S-32,5331,ZAR,PO-165,1,2,27500,27500,no,ok
+127,Number resembles last week's. Please compare the vendor.,INV-127,S-27,TT 64,ZAR,PO-127,1,19,840,840,no,ok
+111,Same stationery as the neighbouring supplier. Check the quote.,INV-111,S-10,MN-200,ZAR,PO-111,1,52,5050,5000,no,ok
+153,The number was also used by a supplier across town.,INV-153,S-44,040-1,ZAR,PO-153,1,48,400,400,no,ok
+129,Finance found several similar invoices in the archive.,INV-129,S-18,AX-102,ZAR,PO-129,1,4,17900,17900,no,ok
+122,Receipt export and the scanned slip show different unit counts.,INV-122,S-29,D-904,ZAR,PO-122,1,36,9400,9400,no,ok
+136,The same record was attached to two order lines.,INV-136,S-44,AB-11,ZAR,PO-136,1,25,1500,1500,no,ok
+101,Someone corrected the last carton on a reprint.,INV-101,S-25,CA-801,ZAR,PO-101,1,12,8450,8450,no,ok
+117,An extra box came with this delivery.,INV-117,S-18,PR-114,ZAR,PO-117,1,8,2100,2100,no,ok
+140,Stores counted the replacement alongside the first shipment.,INV-140,S-07,NN-404,ZAR,PO-140,1,30,3200,3200,no,ok
+166,Original invoice was issued in another currency.,INV-166,S-50,7-MAR,USD,PO-166,1,9,3600,3600,no,ok

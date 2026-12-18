@@ -1,0 +1,53 @@
+[data-testid="stHeader"] {display:none}
+.stMain .block-container {max-width:1450px;padding:1.35rem 3.5% 4rem}
+.stApp {font-family:"Segoe UI",system-ui,sans-serif;color:#172e39}
+.stApp h1,.stApp h2,.stApp h3 {font-family:inherit;letter-spacing:-.03em;color:#172e39}
+.stApp h1 {font-size:2rem;font-weight:690;padding:0;margin:0;line-height:1.25}
+.stApp .head h1 {margin:0!important;padding:0!important}
+.stApp h2 {font-size:1.35rem;padding:.1rem 0}
+.stApp h3 {font-size:1.1rem;padding:.1rem 0}
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {border-color:#dbe3e8}
+.stApp [data-testid="stVerticalBlock"][style*="border: 1px"],.stApp [data-testid="stForm"] {background:white}
+.stApp button p {font-size:.9rem;font-weight:560}
+.stApp button {transition:background .14s}
+.stApp [data-testid="stCaptionContainer"] p {font-size:.84rem;color:#5f7380}
+.stApp [data-baseweb="select"]>div,.stApp [data-baseweb="input"] {background:#fff}
+.brand,.row,.topline,.signal,.head {display:flex;align-items:center;gap:10px}
+.brand {font-size:1.24rem;font-weight:740;letter-spacing:-.05em;white-space:nowrap}
+.mark {background:#096b61;border-radius:10px;width:37px;height:37px;display:grid;place-items:center;color:white;font-size:23px;font-weight:700}
+.signal {color:#24645c;justify-content:flex-end;font-size:.8rem;font-weight:620}
+.signal:before {content:"";width:8px;height:8px;background:#159f83;box-shadow:0 0 0 4px #d9f1ea;border-radius:100%}
+.topline,.row,.head {justify-content:space-between}
+.head {border-top:1px solid #dce4e8;margin:0;padding:14px 0 2px;flex-wrap:wrap}
+.eyebrow {font-size:.695rem;text-transform:uppercase;color:#59717e;letter-spacing:.11em;font-weight:720}
+.muted {color:#617683;font-size:.86rem}
+.panel {border:1px solid #dce4e8;background:#fff;border-radius:14px;padding:20px 21px;box-shadow:0 1px 3px #26475d05}
+.panel .topline {font-size:1.06rem;font-weight:680;letter-spacing:-.022em;margin-bottom:14px}
+.row {padding:11px 0;border-bottom:1px solid #edf1f3;font-size:.88rem;line-height:1.45}
+.row:last-child {border:0;padding-bottom:0}
+.row small {font-size:.79rem;color:#627582}
+.big {font-size:1.55rem;font-weight:670;letter-spacing:-.04em}
+.tag {display:inline-block;font-size:.765rem;font-weight:660;border-radius:6px;padding:4px 9px;letter-spacing:0;white-space:nowrap;background:#e6edf1;color:#475f70}
+.hold,.Regressed {color:#92540e;background:#fff0d5}
+.manual_review,.Incomplete {background:#ede9fc;color:#655097}
+.clear_check,.Improved {background:#d8f3e9;color:#106859}
+.metricgrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.metricgrid>div {display:flex;flex-direction:column;gap:4px}
+.metricgrid>div:not(:first-child){border-left:1px solid #e5ebee;padding-left:15px}
+.line {height:7px;display:flex;gap:3px;background:#eef2f4;overflow:hidden;border-radius:8px}
+.line i {background:#168777;border-radius:8px}
+.note {font-size:.9rem;line-height:1.55;padding:11px 13px;border-radius:8px;background:#edf6f4;color:#245c56;margin-top:14px}
+.note.alert {color:#74501b;background:#fff6e7}
+.cite {background:#eef3f6;display:inline-block;color:#405b6b;font: .79rem Consolas,monospace;border-radius:4px;padding:4px 7px;margin:3px 3px 0 0}
+.stApp [class*="st-key-invoice_"] button {text-align:left;justify-content:flex-start;padding:12px 15px;background:white;color:#1d3745;border-color:#dce4e8}
+.stApp [class*="st-key-invoice_"] button p {font-size:.84rem;line-height:1.6;font-weight:420}
+.stApp [class*="st-key-invoice_"] button strong {font-size:1rem;font-weight:690}
+.stApp [class*="st-key-invoice_"] button:hover,.stApp [class*="st-key-invoice_"] button[kind="primary"] {background:#e3f3ef;color:#125e55;border:1px solid #228678}
+.stApp [class*="st-key-nav_"] button {border:none;background:transparent;white-space:nowrap}
+.stApp [class*="st-key-nav_"] button[kind="primary"] {background:#dcefe9;color:#086557}
+.stApp [class*="st-key-nav_"] button:hover {background:#e5eeef;color:#086557}
+.stApp [class*="st-key-filter_"] button {padding:10px 3px}
+.stApp [class*="st-key-filter_"] button p {line-height:1.45}
+.stApp [class*="st-key-filter_"] button strong {font-size:1.3rem}
+@media(max-width:960px){.panel {padding:14px}.metricgrid>div:not(:first-child){padding-left:4px}.metricgrid {gap:4px}.signal{display:none}.stApp button p {font-size:.8rem}.topline{flex-wrap:wrap}}
+@media(max-width:670px){.stMain .block-container{padding:1rem}.head{padding:10px 0}.stApp h1{font-size:1.55rem}.brand{justify-content:center}.stApp [class*="st-key-invoice_"] button {padding:7px 10px}.stApp [class*="st-key-invoice_"] button br{display:none}}
