@@ -25,11 +25,11 @@ def model_id(version: str) -> str:
 
 
 FAILURES = {
-    "not_configured": "Configure the model and provider credentials before retrying.",
-    "budget_exhausted": "The lookup budget ran out. Check the remaining records manually.",
-    "invalid_output": "The investigator did not return a valid decision after a retry.",
-    "model_timeout": "The investigator timed out. Retry or check the evidence manually.",
-    "model_error": "The model service failed. Check the connection and retry.",
+    "not_configured": "Set the model name and API key before trying again.",
+    "budget_exhausted": "The agent reached its limit. Check the remaining records yourself.",
+    "invalid_output": "The model tried twice but still couldn’t give a valid decision.",
+    "model_timeout": "The model took too long to respond. Try again or check the documents yourself.",
+    "model_error": "The model request failed. Check your connection and try again.",
 }
 
 

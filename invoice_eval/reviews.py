@@ -64,7 +64,9 @@ def submit(
         snap = session.get(Document, snapshot_id).snapshot
         if action == "approve":
             if not run.result or run.error:
-                raise ValueError("A failed investigation cannot be approved.")
+                raise ValueError(
+                    "The agent couldn’t finish this check. Try again or review the invoice yourself."
+                )
             answer = to_reference(run.investigation.proposal)
         elif action == "escalate":
             disputed = True
@@ -87,7 +89,9 @@ def submit(
             and answer.outstanding
             == (None if answer.received is None else max(answer.invoice_qty - answer.received, 0))
         ):
-            raise ValueError("Provide a reason, consistent quantities and supporting documents.")
+            raise ValueError(
+                "Add a reason, select the supporting documents and check that the quantities add up."
+            )
         review = Review(
             id=token,
             run_id=run_id,
@@ -125,7 +129,9 @@ def promote(engine, event_id):
         with Session(engine) as session, session.begin():
             review = session.get(Review, event_id)
             if not review or review.action != "correct" or review.disputed:
-                raise ValueError("Resolve disputes and confirm a correction before adding it.")
+                raise ValueError(
+                    "Save a correction first. If there’s a disagreement, resolve it before adding this case."
+                )
             run = session.get(Run, review.run_id, with_for_update=True)
             if run.review_revision != review.revision:
                 raise StaleReview("The decision has since changed. Refresh before adding a label.")

@@ -34,7 +34,7 @@ def require_access() -> str | None:
     if mode == "local" and st.get_option("server.address") in {"127.0.0.1", "::1", "localhost"}:
         return None
     if mode != "oidc":
-        st.error("Local mode requires a loopback address. Configure OIDC before sharing the app.")
+        st.error("Use localhost for local mode. Set up OpenID Connect before sharing the app.")
         st.stop()
     try:
         auth = st.secrets.get("auth", {})
@@ -51,13 +51,13 @@ def require_access() -> str | None:
         st.stop()
     if not st.user.get("is_logged_in"):
         st.title("Invoice workbench")
-        st.caption("Private reviewer pilot · Synthetic cases only")
+        st.caption("Private pilot · Sample invoices only")
         if st.button("Sign in", type="primary"):
             st.login()
         st.stop()
     alias = reviewer_alias(st.user, pilot, time.time())
     if not alias:
-        st.warning("This session has expired or the account is outside the reviewer list.")
+        st.warning("Your session has expired or this account isn’t on the reviewer list.")
         st.button("Sign out", on_click=st.logout)
         st.stop()
     return alias

@@ -40,15 +40,15 @@ def _launcher(engine):
         options = {c.snapshot.case_id: c for c in cases}
         x, y = st.columns([3, 1], vertical_alignment="bottom")
         subset = x.multiselect(
-            f"Scope · {len(cases)} cases",
+            f"Choose cases ({len(cases)} available)",
             list(options),
-            placeholder="All cases in this revision",
+            placeholder="All cases in this dataset",
             key="scope_" + scope,
         )
         cases = [options[k] for k in subset] if subset else cases
         if "live" in (left, right):
             st.warning(
-                "Live runs use your provider account. Limit 6 case-trials and 10 model calls per trial."
+                "Your provider may charge for live runs. You can run up to six trials in total, including repeats. Each trial can make up to ten model calls."
             )
         token = state.setdefault("job_token", uid())
         if y.button("Run comparison", type="primary", icon=":material/play_arrow:", width="stretch"):
@@ -95,11 +95,17 @@ def _progress(job, rows):
     text = f"{done}/{len(attempts)} completed · {failed} failed · {len(job.manifest)} distinct cases"
     if job.state in ("queued", "running"):
         st.progress((done + failed) / len(attempts), text=text)
-        st.caption("Waiting for the worker. Results refresh automatically while this job is active.")
+        st.caption(
+            "Waiting for the worker to start."
+            if job.state == "queued"
+            else "Results update as each run finishes."
+        )
     else:
         st.caption(text)
     if missing:
-        st.warning(f"Provisional · {missing} case-trials incomplete. Release blocked.")
+        st.warning(
+            f"Provisional results. We’re missing results for {missing} of {len(rows)} comparisons. Release is on hold."
+        )
 
 
 def _go(key):
@@ -119,7 +125,7 @@ def _observed(side, metric):
     if metric == "numbers":
         return f"{value(proposal.received)} received · {value(proposal.line_delta)}¢ Δ"
     if metric == "evidence":
-        return ", ".join(proposal.ids) or "No citations"
+        return ", ".join(proposal.ids) or "No documents cited"
     if metric == "all":
         return f"{sum(side.scores.values())}/5 checks" if side.scores else human(side.state)
     return ROUTES[proposal.route]
@@ -134,7 +140,7 @@ def _results(job, rows):
         for sides in ([r.left for r in rows], [r.right for r in rows])
     ]
     b.markdown(
-        f"**{passed[0]}/{len(rows)} → {passed[1]}/{len(rows)}** passing case-trials · Select a count to filter"
+        f"Baseline passed **{passed[0]}/{len(rows)}**. Candidate passed **{passed[1]}/{len(rows)}**. Select a count to see the cases."
     )
     k = f"filter_{job.id}_{metric}"
     for col, name in zip(st.columns(6), ["All", *CHANGES], strict=True):
@@ -149,14 +155,14 @@ def _results(job, rows):
             st.rerun()
     visible = [p for p in rows if state.get(k, "All") in ("All", p.change(metric))]
     if not visible:
-        st.caption("No case-trials in this group.")
+        st.caption("No results match this filter.")
         return
     start = 0
     if len(visible) > 10:
         start = st.selectbox(
             "Page",
             list(range(0, len(visible), 10)),
-            format_func=lambda x: f"{x + 1}–{min(x + 10, len(visible))} of {len(visible)}",
+            format_func=lambda x: f"{x + 1} to {min(x + 10, len(visible))} of {len(visible)}",
         )
     widths = [1, 1.55, 1.55, 1.25, 1]
     for col, header in zip(
@@ -169,8 +175,8 @@ def _results(job, rows):
         a, b, c, d, e = st.columns(widths, vertical_alignment="center")
         a.write(p.key[0] + (f" · T{p.trial}" if job.trials > 1 else ""))
         for col, side in [(b, p.left), (c, p.right)]:
-            icon = {True: "✓", False: "×", None: "–"}[side.passed(metric)]
-            col.write(f"{icon}　{_observed(side, metric)}")
+            icon = {True: "✓　", False: "×　", None: ""}[side.passed(metric)]
+            col.write(f"{icon}{_observed(side, metric)}")
         d.write(p.change(metric))
         e.button(
             "Inspect",
@@ -191,15 +197,15 @@ def _replay(job, rows):
         required=True,
     )
     st.caption(
-        "Shadow mode · Every trial must propose clear, pass the independent checks and finish all lookups. Split deliveries need at least two eligible receipt IDs."
+        "This preview leaves the queue unchanged. An invoice can skip review only if the agent recommends clearing it and the policy checks agree every time. A split delivery needs at least two matching receipts."
     )
     report = replay(rows, scope)
     for col, (name, n, d) in zip(
         st.columns(3),
         [
-            ("Bypass review", "automated", "cases"),
-            ("Wrong auto-clearances", "wrong", "automated"),
-            ("Valid cases still reviewed", "retained", "valid"),
+            ("Would skip review", "automated", "cases"),
+            ("Cleared by mistake", "wrong", "automated"),
+            ("Valid invoices still reviewed", "retained", "valid"),
         ],
         strict=True,
     ):
@@ -213,7 +219,7 @@ def _replay(job, rows):
             + " · ".join(
                 f"{label} {', '.join(report[key])}"
                 for label, key in [
-                    ("Wrong", "wrong"),
+                    ("Cleared by mistake", "wrong"),
                     ("Policy conflict", "violation"),
                     ("Missing", "missing"),
                 ]
@@ -222,21 +228,21 @@ def _replay(job, rows):
         )
     else:
         st.info(
-            "Keep human review in place. This synthetic sample alone cannot establish a safe error rate."
+            "Keep reviewing invoices for now. These examples can’t tell us how often a real invoice would be cleared by mistake."
         )
     st.caption(
         "Wrong clearance rate · 95% Wilson interval · "
         + interval(len(report["wrong"]), len(report["automated"]))
     )
-    with st.expander("Why valid cases stayed in review"):
+    with st.expander("Why did these invoices still need review?"):
         for name, label in [
             ("hold", "Hold"),
             ("manual_review", "Manual review"),
-            ("veto", "Gate veto"),
+            ("veto", "Policy check stopped clearance"),
             ("excluded", "Outside policy"),
             ("unfinished", "Missing result"),
         ]:
-            st.write(f"{label} · {len(report[name])} · {', '.join(report[name]) or '—'}")
+            st.write(f"{label} · {len(report[name])} · {', '.join(report[name]) or 'None'}")
     st.download_button(
         "Download decision record",
         decision_record(job, rows, scope),
@@ -268,7 +274,7 @@ def _scorecard(engine, job, rows):
                     }
                 )
                 runs.extend(s.run for s in sides if s.run)
-        st.caption("Each metric counts passing case-trials.")
+        st.caption("Each column shows how many runs passed that check. Repeat runs count separately.")
         st.dataframe(overview, hide_index=True)
         errors = Counter(r.error for r in runs if r.error)
         results = [r.investigation for r in runs if r.result]
@@ -282,7 +288,7 @@ def _scorecard(engine, job, rows):
                 session.scalars(select(Review.rating).where(Review.run_id.in_([r.id for r in runs])))
             )
         st.write(
-            f"Explanation ratings · 0 unusable ({ratings[0]}) · 1 reopened records ({ratings[1]}) · 2 actionable ({ratings[2]})"
+            f"Explanation ratings · Didn’t help ({ratings[0]}) · Had to reopen the documents ({ratings[1]}) · Knew what to do next ({ratings[2]})"
         )
         st.json(job.versions, expanded=False)
         if job.remote_ids and "dataset_id" in job.remote_ids:
@@ -293,7 +299,7 @@ def _scorecard(engine, job, rows):
 
 
 def evaluation(engine):
-    title("Run evaluation", "Frozen datasets · Synthetic cases only")
+    title("Run evaluation", "Each version sees the same set of sample invoices.")
     _launcher(engine)
     job, rows = _selected(engine)
     if not job:
@@ -332,16 +338,16 @@ def _symptom(side, expected):
     receipts = [e for e in result.events if e.name == "list_receipts"]
     if receipts and receipts[-1].result["next_page"]:
         ids = ", ".join(r["id"] for e in receipts for r in e.result["records"])
-        return f"Receipt lookup returned only {ids}. Page {receipts[-1].result['next_page']} was available."
+        return f"The agent saw only {ids}. It stopped before reading page {receipts[-1].result['next_page']}."
     if field := first_number_error(expected, p):
         return f"{human(field)} · observed {value(getattr(p, field))}, expected {value(getattr(expected, field))}."
     if set(p.ids) != set(expected.ids):
         return "Evidence differs · " + ", ".join(sorted(set(p.ids) ^ set(expected.ids)))
     if p.route != expected.route or p.reason != expected.reason:
-        return f"Observed {ROUTES[p.route]} for {human(p.reason).lower()}."
+        return f"The agent chose {ROUTES[p.route]} ({human(p.reason).lower()}). The expected decision was {ROUTES[expected.route]} ({human(expected.reason).lower()})."
     if result.final.route != expected.route:
-        return "The policy gate changed the route."
-    return "All checks agree with the reference." if side.passed("all") else "Incomplete score."
+        return "The policy check changed the agent’s decision."
+    return "All five checks match the expected result." if side.passed("all") else "Incomplete score."
 
 
 def investigation(engine):
@@ -371,7 +377,7 @@ def investigation(engine):
     a, b, c = st.columns(3)
     with a:
         sources(p.snapshot)
-        with st.expander("Snapshot & reference"):
+        with st.expander("Saved records and expected result"):
             st.json(p.snapshot.model_dump(mode="json"))
             st.json(ref.model_dump(mode="json"))
     choices = {}
@@ -387,9 +393,9 @@ def investigation(engine):
             else:
                 st.warning(f"{name} · {side.state}")
     if choices:
-        st.subheader("Review this attempt")
+        st.subheader("Review this run")
         target = st.radio(
-            "Investigator",
+            "Version",
             list(choices),
             horizontal=True,
             label_visibility="collapsed",

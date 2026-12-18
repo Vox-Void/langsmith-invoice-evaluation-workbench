@@ -1,7 +1,7 @@
 [project]
 name = "invoice-eval-workbench"
 version = "0.1.0"
-description = "Synthetic accounts payable evaluation and human review workbench"
+description = "Compare invoice agents in LangSmith and review their decisions in Streamlit"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "streamlit>=1.52,<2",

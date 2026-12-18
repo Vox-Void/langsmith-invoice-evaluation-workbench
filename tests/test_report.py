@@ -15,8 +15,10 @@ def test_decision_record_counts_missing_and_avoids_private_metadata():
         job.remote_ids = {"private": "hidden-id"}
         rows = comparison(session, job)
         text = decision_record(job, rows, "Split deliveries")
-        assert "| Bypass review | 1/6 | 16.7% | B |" in text
-        assert "| Proposed route | 5/6 | 6/6 | 1 | 0 | 0 | 5 | 0 |" in text
+        assert "| Would skip review | 1/6 | 16.7% | B |" in text
+        assert "| Cleared by mistake | 0/1 | 0.0% | None |" in text
+        assert "| Agent recommendation | 5/6 | 6/6 | 1 | 0 | 0 | 5 | 0 |" in text
+        assert "\u2014" not in text
         assert "hidden-id" not in text
         assert "Rate unavailable" in decision_record(job, rows, "Review everything")
         queued = enqueue(session, "unstarted", "pair", dataset(session, "pair"))

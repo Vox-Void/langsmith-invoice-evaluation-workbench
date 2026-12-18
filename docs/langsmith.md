@@ -1,10 +1,12 @@
-# Optional LangSmith verification
+# Try the receipt example in LangSmith
 
-The local workbench runs without an account. The commands below send synthetic case data, tool results and feedback to the configured workspace. Keep receipts, reviewer comments and credentials free of personal or business data. Use a private workspace and leave the reports in the ignored `.local/langsmith/` directory.
+If you want to see why the baseline missed 20 units on invoice B, start with the trace below. You can also [run the demo locally](../README.md) without a LangSmith account.
+
+These commands send synthetic cases, tool results and feedback to your LangSmith workspace. Use a private workspace, keep real invoice details and personal information out of the examples and comments, and leave the reports in `.local/langsmith/`. Git ignores that folder.
 
 ## Set up a PowerShell session
 
-Install the locked dependencies using the project README. Use the tracing project name for your LangSmith workspace or the tracer session name of its agent environment. See [custom instrumentation](https://docs.langchain.com/langsmith/annotate-code) and [feedback on runs](https://docs.langchain.com/langsmith/attach-user-feedback).
+Follow the [local setup instructions](../README.md#try-it-locally) to install the dependencies. From the project folder, set your tracing project name and enter your API key at the prompt. If you use a LangSmith agent environment, use its tracer session name.
 
 ```powershell
 $env:LANGSMITH_TRACING = "true"
@@ -14,27 +16,27 @@ $env:LANGSMITH_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Passwo
 Remove-Variable secret
 ```
 
-Set `LANGSMITH_ENDPOINT` if the workspace uses a regional or private API endpoint. Set `LANGSMITH_WORKSPACE_ID` if your key covers multiple workspaces. Start the app and worker with the same settings. Set `LANGSMITH_TRACING=false` and restart them to disable tracing.
+If your workspace uses a regional or private API endpoint, set `LANGSMITH_ENDPOINT`. If your key covers several workspaces, set `LANGSMITH_WORKSPACE_ID`. Start the app and worker with the same settings. To turn tracing off, set `LANGSMITH_TRACING=false` and restart both.
 
-The app records a fingerprint of the selected endpoint, project and workspace with new comparisons. Without a workspace ID it binds that fingerprint to the API key, so set the workspace ID before queuing work if you expect to rotate keys. The workbench uses a single destination. Setting `LANGSMITH_RUNS_ENDPOINTS` or `LANGCHAIN_RUNS_ENDPOINTS` disables its LangSmith integration.
+## Find the missing receipt
 
-A comparison queued with tracing off stays untraced after a worker restart. If the worker's destination differs, it still executes the selected investigator without uploading traces. A live investigator can still call its model provider. Feedback for an existing trace stays pending until the original destination is active. Legacy traces without a fingerprint stay local with any pending feedback unsent.
-
-## Check the receipt pair
-
-These two commands run deterministic code and make no model calls.
+Run these two scripts. Neither calls a model.
 
 ```powershell
 .\.venv\Scripts\python.exe trace_smoke.py
 .\.venv\Scripts\python.exe eval_smoke.py
 ```
 
-1. Open the printed root run in the tracing project. Its `list_receipts` child should show GR-01 with 80 units. The original proposal should be a hold. Find `reviewer_agrees = 0` on the root and check the comment about GR-02. Each invocation creates a new review. If delivery is uncertain, check the printed feedback ID before repeating the command.
-2. Select both experiments for dataset `ap-receipt-pair-v1`. Compare by example. Both implementations should pass all three checks for A. For B, the baseline should fail route, evidence and quantity. The candidate should pass all three. The script reads the examples back and aborts if an existing dataset differs from the fixtures. See [dataset management](https://docs.langchain.com/langsmith/manage-datasets-programmatically) and [SDK evaluation](https://docs.langchain.com/langsmith/evaluate-llm-application).
+1. Find the run ID printed by `trace_smoke.py` in your tracing project. Expand `list_receipts`. You should see just GR-01 for 80 units, which explains why the baseline suggested a hold. Back on the parent run, look for `reviewer_agrees = 0` and the comment about the remaining 20 units on GR-02. Each run creates a new review. If you're unsure whether LangSmith received it, check the printed feedback ID before running the script again.
+2. Open the `ap-receipt-pair-v1` dataset and compare the two experiments from `eval_smoke.py` by example. Both versions should pass all three checks on A. On B, the baseline should fail the decision, evidence and quantity checks. The candidate should pass all three. The script stops if the examples in LangSmith differ from the local cases.
 
-The JSON report includes the UTC start time, SDK version, dataset and experiment identifiers, private experiment URLs when supplied by the SDK, and each example's run ID, times, outputs and scores. Record actual hosted results only after checking them in the workspace. The offline test suite uses the installed SDK with network requests blocked and simulated remote IDs.
+The experiment script prints the path to a JSON report. It records the UTC start time, SDK version, dataset and experiment IDs, any private experiment links, and each example's run ID, times, outputs and scores. Check the results in your workspace before reporting them. The offline tests use the SDK with network requests blocked and simulated run IDs.
 
-## Evaluate the workbench investigator
+For the LangSmith APIs behind these scripts, see [tracing](https://docs.langchain.com/langsmith/annotate-code), [feedback](https://docs.langchain.com/langsmith/attach-user-feedback), [datasets](https://docs.langchain.com/langsmith/manage-datasets-programmatically) and [evaluation](https://docs.langchain.com/langsmith/evaluate-llm-application).
+
+## Compare the versions used in the app
+
+Pick one command. The first compares **First receipt** with **All receipts** on cases A to F. The second compares **Rules only** with **All receipts** on A and B. The last two also save the results in the app.
 
 ```powershell
 .\.venv\Scripts\python.exe -m invoice_eval.remote
@@ -43,10 +45,23 @@ The JSON report includes the UTC start time, SDK version, dataset and experiment
 .\.venv\Scripts\python.exe -m invoice_eval.remote --regression --save-to-workbench
 ```
 
-The default compares the first receipt against all receipts on A through F. The regression command requires a migrated, seeded database and at least one adjudicated correction added to the regression set. It takes the latest label for each reviewed snapshot. Each dataset name includes a hash of the selected snapshots and reference answers. Rerunning a comparison creates new experiments on the same verified examples. The locked holdout is excluded.
+For either of the last two commands, [set up the database](../README.md#try-it-locally) first. To use `--regression`, save a confirmed correction in the app and choose **Add to regression set**. The comparison uses the latest saved label for each case snapshot.
 
-The SDK runs the same investigator and five scorers as the app, sequentially. The target gets the frozen snapshot selected by ID. Only the evaluator sees the reference.
+The SDK runs one version at a time with the same [five checks](policy.md) as the app. Each version gets the same snapshot, and only the evaluator sees the answer key. A hash of the snapshots and answers forms part of the dataset name. Rerunning the command creates new experiments on the same examples. The holdout stays out of these comparisons.
 
-Add `--save-to-workbench` to save both experiments to the migrated workbench database. The importer checks that the example IDs, snapshot hashes, reference hashes and scores agree before saving the pair in one transaction. The worker skips these completed runs. Refresh the app and choose the **LangSmith** entry under **Saved comparisons**. Inspect B and correct the baseline proposal. The outbox targets the SDK run ID within its original experiment and verifies the stable feedback ID and payload before marking the review synced. Standalone traces use the configured project. Without the flag, the CLI saves the JSON report only.
+With `--save-to-workbench`, the importer checks the example IDs, snapshot hashes, answer hashes and scores. It saves both experiments in one transaction, so the worker doesn't run them again. Without this flag, the JSON report is the only local copy.
 
-Selecting `--candidate live` or `--baseline live` also sends the synthetic investigation to OpenAI and can incur model charges. Configure `OPENAI_API_KEY` and `OPENAI_MODEL` only for that step. Each live comparison accepts at most six cases. Each investigation allows eight evidence lookups and up to ten model calls.
+After importing the receipt pair, refresh the app and choose the **LangSmith** entry under **Saved comparisons**. Open B and correct the baseline's recommendation. The worker sends that feedback to the original run in its experiment. It checks the feedback ID and contents in LangSmith before marking the review as synced. Standalone traces use your configured project.
+
+## What happens if you change workspaces?
+
+The workbench records a fingerprint of the endpoint, project and workspace when you queue a comparison. If you leave out the workspace ID, the fingerprint also depends on the API key. Set the workspace ID before queuing work if you plan to rotate keys.
+
+- If you queue a job with tracing off, restarting the worker won't turn tracing on for that job.
+- If the worker points to a different destination, it runs the comparison without uploading traces. A live model can still call its provider.
+- Pending feedback waits for the original destination. Older runs without a fingerprint keep their feedback locally.
+- The workbench supports one destination. Setting `LANGSMITH_RUNS_ENDPOINTS` or `LANGCHAIN_RUNS_ENDPOINTS` disables the integration.
+
+## Using a live model
+
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` only if you want to try `--candidate live` or `--baseline live`. Either option sends synthetic case details to OpenAI and may incur charges. A live comparison accepts up to six cases, with at most eight evidence lookups and ten model calls per case.

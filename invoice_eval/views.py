@@ -62,9 +62,7 @@ def sources(snap):
         lines.append('<div class="row">Order unavailable</div>')
     lines.append('<div class="eyebrow" style="margin-top:18px">Goods receipts</div>')
     if snap.receipt_status != "ok":
-        lines.append(
-            f'<div class="note alert">Lookup {snap.receipt_status}. Received quantity unknown.</div>'
-        )
+        lines.append('<div class="note alert">We couldn’t confirm how many units arrived.</div>')
     elif not snap.receipts:
         lines.append('<div class="row">No receipt records</div>')
     for r in snap.receipts:
@@ -89,10 +87,10 @@ def decision_panel(run, label):
         st.warning(f"{label} · {run.error or run.status}")
         return
     p, final = result.proposal, result.final
-    cites = "".join(f'<span class="cite">{escape(i)}</span>' for i in p.ids) or "No citations"
+    cites = "".join(f'<span class="cite">{escape(i)}</span>' for i in p.ids) or "No documents cited"
     pct = max(0, min(100, 100 * (p.received or 0) / max(1, p.invoice_qty)))
     quantities = "".join(
-        f'<div><span class="muted">{key}</span><b class="big">{value(n) if n is not None else "—"}</b></div>'
+        f'<div><span class="muted">{key}</span><b class="big">{value(n)}</b></div>'
         for key, n in (
             ("Invoiced", p.invoice_qty),
             ("Received", p.received),
@@ -111,7 +109,7 @@ def decision_panel(run, label):
         <div class="metricgrid">{quantities}</div><div class="line"><i style="width:{pct}%"></i></div>
         <div class="note">{escape(p.explanation)}</div>
         <div class="eyebrow" style="margin:15px 0 4px">Cited evidence</div>{cites}
-        <div class="row" style="margin-top:9px"><b>Policy route</b>{tag(final.route)}</div>{extra}</div>""")
+        <div class="row" style="margin-top:9px"><b>After the policy check</b>{tag(final.route)}</div>{extra}</div>""")
 
 
 def events(run):
@@ -162,11 +160,13 @@ def available_versions():
 def _correction(snap, run):
     default = run.investigation.independent if run.result else None
     st.caption(
-        "Check the suggested fields against the documents. The independent policy supplies the defaults."
+        "We’ve filled in the details from the policy check. Compare them with the original documents before saving."
+        if default
+        else "Use the original documents to fill in the details below."
     )
     a, b = st.columns(2)
     route = a.selectbox(
-        "Correct route",
+        "What should happen?",
         list(ROUTES),
         index=list(ROUTES).index(default.route) if default else 2,
         format_func=ROUTES.get,
@@ -185,12 +185,14 @@ def _correction(snap, run):
         placeholder="Unknown",
     )
     unit = b.number_input(
-        "Unit difference (cents)", step=1, value=default.unit_delta if default else None
+        "Price difference per unit (cents)", step=1, value=default.unit_delta if default else None
     )
     line = c.number_input(
-        "Line difference (cents)", step=1, value=default.line_delta if default else None
+        "Price difference for this line (cents)",
+        step=1,
+        value=default.line_delta if default else None,
     )
-    disputed = st.checkbox("Needs adjudication")
+    disputed = st.checkbox("Ask another reviewer to check this decision")
     return Reference(
         route=route,
         reason=reason.strip(),
@@ -206,10 +208,10 @@ def _correction(snap, run):
 def review_form(engine, snap, run):
     seen_key = f"seen_{run.id}"
     if state.get(seen_key, run.review_revision) != run.review_revision:
-        st.warning("Another review was saved. Check the latest verdict before submitting again.")
+        st.warning("Someone else reviewed this invoice. Check their decision before saving yours.")
     state[seen_key] = run.review_revision
     if run.status == "running":
-        st.info("Investigation in progress.")
+        st.info("The agent is checking the invoice.")
         return
     with Session(engine) as session:
         history = session.execute(
@@ -221,11 +223,11 @@ def review_form(engine, snap, run):
     if history:
         last, feedback = history[0]
         answer = Reference.model_validate(last.answer)
-        verdict = "Awaiting adjudication" if last.disputed else ROUTES[answer.route]
+        verdict = "Waiting for a second review" if last.disputed else ROUTES[answer.route]
         sync = {"local": "saved locally", "pending": "sync pending", "sent": "synced"}[feedback.state]
         if feedback.state == "pending" and not remote.matches_destination(run.versions):
-            sync = "sync pending · original tracing configuration required"
-        st.success(f"Reviewer verdict · {verdict} · {last.reviewer} · {sync}")
+            sync = "sync paused · reconnect to the original LangSmith workspace"
+        st.success(f"Reviewed by {last.reviewer} · {verdict} · {sync}")
         if (
             last.action == "correct"
             and not last.disputed
@@ -236,7 +238,7 @@ def review_form(engine, snap, run):
             try:
                 label_id = promote(engine, last.id)
                 st.success(
-                    f"Saved as regression example {label_id}. Select Reviewed corrections in Run evaluation."
+                    f"Added case {label_id} to the regression set. To test it, open Run evaluation and choose Reviewed corrections."
                 )
             except ValueError as exc:
                 st.warning(str(exc))
@@ -247,9 +249,9 @@ def review_form(engine, snap, run):
                 )
                 st.json(review.answer, expanded=False)
                 st.caption(
-                    f"Usefulness {value(review.rating)} · {review.preference or 'No preference'}"
+                    f"Helpfulness {value(review.rating)} · {review.preference or 'No comment'}"
                 )
-        if not st.checkbox("Record another verdict", key="reopen_" + run.id):
+        if not st.checkbox("Review this decision again", key="reopen_" + run.id):
             return
     form_id = f"{run.id}_{run.review_revision}"
     token = state.setdefault("submit_" + form_id, uid())
@@ -274,7 +276,7 @@ def review_form(engine, snap, run):
         answer, disputed = _correction(snap, run) if action == "correct" else (None, False)
         if action == "approve" and run.investigation.final != run.investigation.proposal:
             st.warning(
-                "This approves the original proposal. The policy intervention remains in the audit trail."
+                "You’re approving the agent’s original recommendation. The record will still show why the policy check changed it."
             )
         left, right = st.columns(2)
         alias = state.get("authenticated_reviewer")
@@ -284,16 +286,18 @@ def review_form(engine, snap, run):
         else:
             alias = left.text_input("Reviewer alias", value=state.get("alias", ""), max_chars=60)
         rating = right.selectbox(
-            "Explanation usefulness",
+            "How helpful was the explanation?",
             [None, 0, 1, 2],
             format_func=lambda i: {
                 None: "Unrated",
-                0: "0 · Unusable",
-                1: "1 · Reopened records",
-                2: "2 · Actionable",
+                0: "0 · Didn’t help",
+                1: "1 · I had to reopen the documents",
+                2: "2 · I knew what to do next",
             }[i],
         )
-        preference = st.text_input("Explanation preference (optional)", max_chars=300)
+        preference = st.text_input(
+            "What would make the explanation clearer? (optional)", max_chars=300
+        )
         if st.form_submit_button("Save review", type="primary"):
             try:
                 submit(
@@ -341,7 +345,9 @@ def queue(engine):
         f"{len(pending)} unresolved  ·  {len(items) - len(pending)} reviewed  ·  ap-demo-v1",
     )
     if not items:
-        st.info("No invoices yet. Run the demo seeder.")
+        st.info(
+            "There are no invoices yet. Run `python -m invoice_eval.seed_demo` to load the examples."
+        )
         return
     left, right = st.columns([1, 3.3], gap="medium")
     with left:
@@ -368,7 +374,7 @@ def queue(engine):
             status = ROUTES[proposal.route] if proposal else human(r.status)
             detail = human(proposal.reason) if proposal else "Open attempt"
             if r.review_revision:
-                detail = "Adjudication" if r.id in disputed else "Reviewed"
+                detail = "Needs a second review" if r.id in disputed else "Reviewed"
             st.button(
                 f"**{d.snapshot.invoice.id}**　 {status}  \n{detail} · {age(r)}",
                 key="invoice_" + d.case_id,
@@ -388,17 +394,17 @@ def queue(engine):
         with a:
             sources(snap)
         with b:
-            decision_panel(run, "Agent proposal")
+            decision_panel(run, "Agent recommendation")
         if snap.receipt_status != "ok":
             st.warning(
-                "Receipt service unavailable in this snapshot. A retry replays the same frozen lookup."
+                "The receipt check didn’t finish. Retrying uses the same saved records, so the result won’t change."
             )
-        st.subheader("Reviewer decision")
+        st.subheader("Your decision")
         review_form(engine, snap, run)
         with st.expander("Tool history & retry", expanded=snap.receipt_status != "ok"):
             cols = st.columns([2, 1], vertical_alignment="bottom")
             version = cols[0].selectbox(
-                "Investigator",
+                "Version",
                 available_versions(),
                 index=1,
                 format_func=IMPLEMENTATIONS.get,

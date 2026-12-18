@@ -1,16 +1,20 @@
-# Synthetic invoice cases v1
+# The 72 demo invoices
 
-The four [data files](../invoice_eval/data/) ship with the Python package. All 72 cases use fictional records, supplier codes and operator notes. A through F follow the supplied build guide. The remaining 66 cases were authored for this demo. No account, payment, business or personal data was imported.
+All 72 invoices, supplier codes and notes are fictional. Cases A to F follow the original build guide. The other 66 were written for this demo. The [four CSV files](../invoice_eval/data/) come with the Python package and contain no real account, payment, business or personal data.
 
-## Reading a case
+## Check an invoice by hand
 
-1. Find its row in [documents.csv](../invoice_eval/data/documents.csv). Each line is one invoice and its linked order at noon in South Africa on 21 May 2026. The order uses the invoiced quantity, supplier and line. An empty order price means the order could not be found. Orders are in ZAR. Prices and differences are integer cents.
-2. Look up the same case ID in [receipts.csv](../invoice_eval/data/receipts.csv) and [history.csv](../invoice_eval/data/history.csv). IDs are scoped to a case. Rows preserve duplicate events, rejected copies, other suppliers and late postings. A successful lookup with no rows differs from a failed or partial lookup.
-3. Record a label before inspecting [answers.csv](../invoice_eval/data/answers.csv). Blank numeric fields mean unknown. Price differences are signed, with order price subtracted from invoice price. Outstanding quantity bottoms out at zero. References list the invoice, available order and all supporting receipt and prior invoice IDs. An unresolved conflict cites the contested receipt. A failed receipt lookup cannot establish a quantity.
+1. Find case B in [documents.csv](../invoice_eval/data/documents.csv). Each row shows the invoice and order details as they stood at noon in South Africa on 21 May 2026. In this version, the order and invoice share the same quantity, supplier and line. A blank order price means the order couldn't be found. Orders are in rand and prices are in whole cents.
+2. Filter [receipts.csv](../invoice_eval/data/receipts.csv) and [history.csv](../invoice_eval/data/history.csv) by the same case ID. Document IDs can repeat across cases. For B, GR-01 covers 80 units and GR-02 covers the other 20. Other cases include repeated receipts, rejected invoices, different suppliers and late postings.
+3. Use the [demo policy](../docs/policy.md) to decide what to do. Write down your decision, reason, quantities and supporting documents before you open [answers.csv](../invoice_eval/data/answers.csv).
 
-The agent should receive only a case identifier, snapshot identifier, operator note and read-only tools for that snapshot. The evaluator joins answers by case ID. Keep the answer file, family names, split names and reviewer changes outside the agent context.
+In the answer key, a blank number means **unknown**. For example, if a receipt search failed or returned only part of the data, there's no reliable quantity. A completed search with no matching receipts gives **zero**. Outstanding units never fall below zero. Price differences keep their sign, with the order price subtracted from the invoice price.
 
-## How to use the split
+Each answer lists the invoice, the order if available, and the receipts or earlier invoices that support the decision. Where copies of a receipt conflict, the answer includes the disputed ID.
+
+The agent gets the case ID, snapshot details, operator note and read-only tools for that case. The evaluator matches the answers by case ID. Keep the answer key, scenario names, dataset split and reviewer corrections out of the agent's inputs.
+
+## Which cases should I use?
 
 | Split | Cases | Families |
 | --- | ---: | --- |
@@ -18,10 +22,12 @@ The agent should receive only a case identifier, snapshot identifier, operator n
 | Validation | 12 | Repeated receipt events and late arrivals |
 | Holdout | 12 | Similar supplier references and conflicting evidence |
 
-Each family has six examples. Keep whole families together. Use development for changes and validation to choose a proposed automation rule. Reserve holdout for a final check after recording the acceptance criteria. Anyone who can read the source files can read these labels. If a result informs tuning, retire that holdout and write new unseen cases.
+Each of the 12 scenario families has six examples. Keep each family together so a close variation of a development case doesn't end up in the final test.
 
-## Label provenance and reuse
+Use the development cases while changing the code and the validation cases to choose an automation rule. Write down what would count as a pass before checking the holdout. Anyone with the source files can read those answers. If you use a holdout result to change the code or policy, set aside fresh cases for the next final check.
 
-Codex wrote these reference rows separately from the agent and policy implementation, using the guide's fictional policy. No second reviewer has independently labelled or adjudicated them. Before a pilot, ask a reviewer to label a sample from the three source files, log disagreements with their consent and publish any changes as a new revision. Preserve this revision for existing experiments.
+## Who wrote the answers?
 
-These original fixtures are included for use with the demo. No external datasets were used and no separate public redistribution licence has been assigned.
+Codex wrote the answers from the guide's fictional policy, separately from the agent and the code that checks invoices. A second reviewer hasn't independently labelled the cases or checked the answers yet. Before a pilot, ask a reviewer to work through a sample using just the three source files. Get their permission to record disagreements, resolve them together and save any changes as a new revision. Keep this version for existing experiments.
+
+All the examples were written for this demo. None came from an external dataset. There's no separate licence for public redistribution.

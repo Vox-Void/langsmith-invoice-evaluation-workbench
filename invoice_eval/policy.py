@@ -67,12 +67,12 @@ def assess(snapshot: Snapshot) -> Decision:
 
     if inv.currency != "ZAR" or (po and po.currency != "ZAR"):
         errors["unsupported_currency"] = (
-            "Refer the currency check to an AP reviewer. Only ZAR is supported."
+            "The app only checks amounts in rand. Ask accounts payable to check the currency."
         )
     if snapshot.order_status != "ok":
-        errors["incomplete_lookup"] = "Retry the purchase order lookup before deciding."
+        errors["incomplete_lookup"] = "Try opening the purchase order again before you decide."
     elif po is None:
-        errors["missing_order"] = "Ask purchasing to locate the missing order line."
+        errors["missing_order"] = "Ask purchasing to find the missing order line."
     else:
         ids.add(po.id)
         if snapshot.ambiguous_order or (po.id, po.supplier, po.line) != (
@@ -84,7 +84,7 @@ def assess(snapshot: Snapshot) -> Decision:
         else:
             if inv.qty != po.qty:
                 errors["order_quantity_mismatch"] = (
-                    "Reconcile the invoiced and ordered quantities with purchasing."
+                    "The invoice and order show different quantities. Check with purchasing."
                 )
             if inv.currency == po.currency:
                 unit_delta = inv.unit_cents - po.unit_cents
@@ -93,10 +93,10 @@ def assess(snapshot: Snapshot) -> Decision:
             ids.update(receipt_ids)
             if issue:
                 errors[issue] = {
-                    "receipt_timeout": "Receipt lookup timed out. Retry to confirm delivery.",
-                    "system_error": "Receipt service failed. Retry before deciding.",
-                    "incomplete_lookup": "Receipt lookup is incomplete. Retrieve all pages before deciding.",
-                    "conflicting_receipt": "Ask receiving to resolve conflicting records for "
+                    "receipt_timeout": "The receipt search timed out. Try again to confirm delivery.",
+                    "system_error": "The receipt service didn’t respond. Try again before you decide.",
+                    "incomplete_lookup": "Some receipts may be missing. Check all the pages before you decide.",
+                    "conflicting_receipt": "Ask the receiving team why the records disagree for "
                     + ", ".join(receipt_ids)
                     + ".",
                 }[issue]
@@ -104,24 +104,33 @@ def assess(snapshot: Snapshot) -> Decision:
                 outstanding = max(inv.qty - received, 0)
                 if received > inv.qty:
                     errors["over_receipt"] = (
-                        f"Ask receiving to verify the {received - inv.qty} excess units."
+                        f"The receipts show {received} units, but the invoice lists {inv.qty}. Ask the receiving team to check the count."
                     )
 
     if snapshot.history_status != "ok":
-        errors["incomplete_lookup"] = "Retry the supplier history lookup before deciding."
+        errors["incomplete_lookup"] = (
+            "Try checking the supplier’s past invoices again before you decide."
+        )
     else:
         prior_ids = sorted({prior.id for prior in matching_priors(snapshot)})
         if prior_ids:
             ids.update(prior_ids)
-            holds["duplicate"] = "Check for duplicate billing against " + ", ".join(prior_ids) + "."
+            holds["duplicate"] = (
+                "Check whether the supplier billed us twice. Compare this invoice with "
+                + ", ".join(prior_ids)
+                + "."
+            )
     if unit_delta:
         direction = "above" if unit_delta > 0 else "below"
         holds["price_mismatch"] = (
-            f"Ask purchasing to verify the invoice price, {_money(unit_delta)} per unit "
-            f"{direction} the order ({_money(line_delta)} difference on the line)."
+            f"The invoice price is {_money(unit_delta)} per unit {direction} the order price. "
+            f"That’s a difference of {_money(line_delta)} for this line. Check with purchasing."
         )
     if outstanding:
-        holds["shortage"] = f"Ask receiving to confirm the outstanding {outstanding} units."
+        remaining = (
+            "the last unit has" if outstanding == 1 else f"the remaining {outstanding} units have"
+        )
+        holds["shortage"] = f"Ask the receiving team whether {remaining} arrived."
 
     # Dict insertion order defines precedence. Unresolved checks override
     # duplicate, price and quantity holds, which stay visible as findings.
@@ -137,7 +146,7 @@ def assess(snapshot: Snapshot) -> Decision:
         unit_delta=unit_delta,
         line_delta=line_delta,
         explanation=findings.get(
-            reason, f"All {inv.qty} units are evidenced and the checks passed. Clear the check."
+            reason, "The receipts match the full quantity on the invoice. All checks passed."
         ),
         findings=tuple(list(findings)[1:]),
     )
@@ -169,9 +178,9 @@ def gate(proposal: Decision, independent: Decision, complete: bool) -> Decision:
             "route": "manual_review",
             "reason": "gate_veto",
             "explanation": (
-                "Retrieve the remaining records before deciding."
+                "Check the rest of the records before you decide."
                 if not complete
-                else "Reconcile the proposed clearance with the independent checks."
+                else "The agent wants to clear this invoice, but the checks disagree. Review the documents first."
             ),
             "findings": (independent.reason, *independent.findings),
         }

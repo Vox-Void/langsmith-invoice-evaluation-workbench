@@ -10,8 +10,8 @@ from .storage import Attempt, Job, Run
 SCORER_VERSION = "exact-v1"
 NUMERIC = ("invoice_qty", "received", "outstanding", "unit_delta", "line_delta")
 METRICS = {
-    "proposal": "Proposed route",
-    "final": "Gated route",
+    "proposal": "Agent recommendation",
+    "final": "Decision after policy check",
     "reason": "Primary reason",
     "evidence": "Supporting documents",
     "numbers": "Quantities & cents",

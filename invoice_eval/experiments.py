@@ -36,7 +36,7 @@ IMPLEMENTATIONS = {
 }
 SCOPES = {
     "pair": "Receipt pair",
-    "demo": "Demo cases A–F",
+    "demo": "Demo cases A to F",
     "development": "Development",
     "validation": "Validation",
     "regression": "Reviewed corrections",
@@ -129,11 +129,13 @@ def enqueue(
         or trials not in (1, 3)
         or not 1 <= len(cases) <= 72
     ):
-        raise ValueError("Choose two different investigators and at least one case.")
+        raise ValueError("Choose two different versions and at least one case.")
     if "live" in (baseline, candidate) and (
         not os.getenv("OPENAI_API_KEY") or not model_id("live") or len(cases) * trials > 6
     ):
-        raise ValueError("Live comparisons require credentials and allow six case-trials.")
+        raise ValueError(
+            "Check your model settings and limit the comparison to six live runs, including repeats."
+        )
     if len({c.snapshot.case_id for c in cases}) != len(cases):
         raise ValueError("Each comparison needs distinct case IDs.")
     manifest = []
